@@ -22,8 +22,8 @@
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tavsauto-cache" }
   ],
   "d1_databases": [
-    // Bez database_id: pirmais wrangler deploy datubāzi izveido pats un turpmāk to izmanto
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "tavsauto-tags" }
+    // Izveidota Cloudflare panelī (OpenNext to aizpilda pirms wrangler automātiskās izveides, tāpēc ID jābūt šeit)
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "tavsauto-tags", "database_id": "d3c6079c-7733-4bd6-bb3f-7f95a5049c7e" }
   ],
   "services": [
     // Pašreference ISR revalidācijai fonā
