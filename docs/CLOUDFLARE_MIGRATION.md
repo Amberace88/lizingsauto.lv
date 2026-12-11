@@ -20,31 +20,26 @@ Verified locally: `opennextjs-cloudflare build` OK, bundle 10.2 MB / **2.05 MB g
 `wrangler dev` → `/`, `/katalogs`, `/auto/*`, `/navigacija`, `/fotoradari`, `/robots.txt`, `/sitemap.xml`,
 `/_next/image`, `/admin` (→ login) all respond. Plain `next build` still passes.
 
-## One-time Cloudflare setup
-1. R2 → create bucket `tavsauto-cache`.
-2. D1 → create database `tavsauto-tags`; put its id into `wrangler.jsonc` (`REPLACE_WITH_D1_ID`).
-3. Workers & Pages → Create → Import a repository → GitHub `lizingsauto.lv`:
-   - project name `tavsauto`, production branch `cloudflare` (later `main`),
-   - build command `npx opennextjs-cloudflare build`, deploy command `npx opennextjs-cloudflare deploy`,
-   - build variable `NODE_VERSION=22`.
-4. Worker → Settings → Variables and Secrets (runtime, encrypted):
-   `RESEND_API_KEY`, `LEAD_NOTIFY_TO` (if used), `FEED_KEY`, `MOBILE_DE_USER`, `MOBILE_DE_PASSWORD` (if used).
-   Copy the values from Netlify → Project configuration → Environment variables.
-   (Supabase URL / publishable key have safe defaults in `src/lib/supabase/env.ts`.)
-5. Test on `https://tavsauto.<account>.workers.dev`: home, catalogue, a car page, leasing form (lead e-mail),
-   admin login, car edit + save (revalidation), navigation map.
+## Dec 2026 izmaiņas
+- Next.js 15.5 → **16.5** (Next 15 vairs netiek atbalstīts; OpenNext atsakās to būvēt). `middleware.ts` paliek (edge, atbalstīts).
+- Worker būvē ar webpack (`config.buildCommand` failā `open-next.config.ts`) — 1,99 MB gzip.
+- D1 `tavsauto-tags` un R2 `tavsauto-cache` **nav jāveido ar roku**: pirmais `wrangler deploy` tos izveido pats.
+- ESLint flat config; jaunie React Compiler noteikumi pagaidām ir brīdinājumi.
 
-## Plan
-Workers Free allows 10 ms CPU per request; uncached SSR renders usually need more → use **Workers Paid ($5/month,
-whole account)**. Cached pages are served without rendering.
-
-## Domain switch (zero downtime)
-DNS for tavsauto.eu is at GoDaddy (ns19/ns20.domaincontrol.com).
-1. Add zone `tavsauto.eu` to Cloudflare; make sure all records are imported, especially the Resend e-mail records
-   (`send` MX/TXT, `resend._domainkey` TXT, DMARC) and the current Netlify A/CNAME records.
-2. At GoDaddy change the nameservers to the two Cloudflare nameservers. The site keeps running on Netlify meanwhile.
-3. When the zone is Active: Worker → Settings → Domains & Routes → add `tavsauto.eu` and `www.tavsauto.eu`
-   (Cloudflare replaces the A/CNAME records itself) — the switch is instant.
-4. Supabase Auth URL configuration already uses https://tavsauto.eu — nothing to change.
-5. After a week without problems: merge `cloudflare` → `main`, point Workers Builds at `main`,
-   stop builds on Netlify (keep lizingsauto.netlify.app as a fallback until Netlify is cancelled).
+## Iestatīšana Cloudflare (vienreiz)
+1. Workers & Pages → Create application → Import a repository → GitHub `Amberace88/lizingsauto.lv`.
+   - Project name: `tavsauto` (jāsakrīt ar `name` failā `wrangler.jsonc`)
+   - Production branch: `main`
+   - Build command: `npm run cf:build`
+   - Deploy command: `npx wrangler deploy`
+   - Build variables (publiskas, nonāk pārlūkā; vērtības no Netlify → Environment variables):
+     `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NODE_VERSION=22`
+2. Pēc pirmā deploy: Worker `tavsauto` → Settings → Variables and Secrets → Add → Type **Secret**:
+   `RESEND_API_KEY`, `LEAD_NOTIFY_TO`, `FEED_KEY`, `MOBILE_DE_USER`, `MOBILE_DE_PASSWORD` (vērtības no Netlify).
+   Tur pašā arī `NEXT_PUBLIC_SUPABASE_URL` un `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` kā Text (serverim).
+3. Pārbaude: `https://tavsauto.eddieweb.workers.dev`.
+4. Domēns: Cloudflare → Add a domain → `tavsauto.eu` → Free → DNS ieraksti tiek importēti (pārbaudīt MX un Resend
+   ierakstus: `resend._domainkey`, `send`, SPF TXT) → Cloudflare iedod 2 nameserverus → īpašnieks GoDaddy:
+   My Products → tavsauto.eu → DNS → Nameservers → Change → "I'll use my own nameservers" → ieraksta abus.
+5. Kad zona Active: Worker `tavsauto` → Settings → Domains & Routes → Add → Custom domain → `tavsauto.eu`, tad `www.tavsauto.eu`.
+6. Netlify: Site configuration → Build & deploy → Stop builds (un pēc pāris dienām dzēst vietni).
