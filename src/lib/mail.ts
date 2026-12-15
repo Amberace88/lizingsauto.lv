@@ -1,6 +1,6 @@
-// E-pasti caur Resend (https://resend.com). Atslēga tikai Netlify vidē: RESEND_API_KEY.
+// E-pasti caur Resend (https://resend.com). Atslēga tikai Cloudflare vidē (Secret): RESEND_API_KEY.
 // MAIL_FROM — sūtītājs no apstiprināta domēna, piem. "Tavs Auto <pieteikumi@tavsauto.eu>".
-// Kamēr domēns nav apstiprināts, sūtām no onboarding@resend.dev (Resend to atļauj tikai uz konta e-pastu).
+// tavsauto.eu ir apstiprināts Resend (2026-12-15), tāpēc noklusējuma sūtītājs ir pieteikumi@tavsauto.eu.
 import type { Car, CompanySettings } from './types';
 import { SITE_URL, SITE_HOST, carName, carUrl, coverImage, km, money, FUEL_LABEL, GEAR_LABEL } from './format';
 import { FIELD_LABEL, LEAD_TYPE_LABEL } from './lead-labels';
@@ -12,8 +12,9 @@ const LINE = '#e6e8ec';
 const PAPER = '#f4f5f7';
 
 export const mailConfigured = () => !!process.env.RESEND_API_KEY;
-const domainVerified = () => !!process.env.MAIL_FROM;
-const FROM = () => process.env.MAIL_FROM || 'Tavs Auto <onboarding@resend.dev>';
+const DEFAULT_FROM = 'Tavs Auto <pieteikumi@tavsauto.eu>';
+const domainVerified = () => true;
+const FROM = () => process.env.MAIL_FROM || DEFAULT_FROM;
 
 export async function sendMail(m: { to: string | string[]; subject: string; html: string; text: string; replyTo?: string }) {
   const key = process.env.RESEND_API_KEY;
