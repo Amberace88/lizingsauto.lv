@@ -5,6 +5,7 @@ import { getPublicCars, getSettings } from '@/lib/data';
 import { PageHead } from '@/components/site/PageHead';
 import { EvCalculator, type EvOption } from '@/components/calc/EvCalculator';
 import { CarCard } from '@/components/site/CarCard';
+import { ShowMoreGrid } from '@/components/site/ShowMoreGrid';
 import { Faq } from '@/components/site/Faq';
 import { carName, money } from '@/lib/format';
 import { ekiiCalc } from '@/lib/ekii';
@@ -176,12 +177,12 @@ export default async function EvPage({ searchParams }: { searchParams: Promise<{
 
         <section className="mt-16">
           <div className="mb-6 flex items-end justify-between">
-            <h2 className="display-md text-3xl text-ink">Elektroauto katalogā</h2>
-            <Link href="/katalogs?fuel=electric" className="font-semibold text-petrol hover:underline">Visi elektroauto</Link>
+            <h2 className="display-md text-3xl text-ink">Elektroauto katalogā <span className="num text-mute">({evs.length})</span></h2>
+            <Link href="/katalogs?fuel=electric" className="font-semibold text-petrol hover:underline">Atvērt katalogā ar filtriem</Link>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {evs.slice(0, 8).map((c) => <CarCard key={c.id} car={c} leasing={leasing} />)}
-          </div>
+          <ShowMoreGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" initial={8} step={8}>
+            {evs.map((c) => <CarCard key={c.id} car={c} leasing={leasing} />)}
+          </ShowMoreGrid>
         </section>
 
         <section className="mt-16 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
