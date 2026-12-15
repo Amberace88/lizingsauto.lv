@@ -7,7 +7,7 @@ import { leadConfirmation, leadNotification, mailConfigured, notifyRecipients, s
 export async function POST() {
   const ctx = await requireAdmin({ api: true });
   if (!ctx) return NextResponse.json({ error: 'Nav piekļuves' }, { status: 401 });
-  if (!mailConfigured()) return NextResponse.json({ error: 'E-pasts nav pieslēgts: Netlify vidē nav RESEND_API_KEY.' }, { status: 400 });
+  if (!mailConfigured()) return NextResponse.json({ error: 'E-pasts nav pieslēgts: Cloudflare iestatījumos nav RESEND_API_KEY.' }, { status: 400 });
   const [{ company }, cars] = await Promise.all([getSettings(), getPublicCars()]);
   const car = cars[0] || null;
   const to = notifyRecipients(company);

@@ -91,7 +91,7 @@ const SECTIONS: { key: string; title: string; hint: string; tech?: boolean; fiel
     ],
   },
   {
-    key: 'portals', title: 'Portālu integrācijas', hint: 'Tehniskie parametri. Paroles un API atslēgas glabājas tikai servera vidē (Netlify), ne datubāzē.', tech: true,
+    key: 'portals', title: 'Portālu integrācijas', hint: 'Tehniskie parametri. Paroles un API atslēgas glabājas tikai servera vidē (Cloudflare), ne datubāzē.', tech: true,
     fields: [
       { key: 'autoplius.contactId', label: 'Autoplius kontakta (filiāles) ID' }, { key: 'autoplius.cityId', label: 'Autoplius pilsētas ID (Rīga = 161)' },
       { key: 'autoplius.phone', label: 'Autoplius sludinājumu tālrunis' }, { key: 'mobile_de.sellerId', label: 'Mobile.de pārdevēja ID (mobileSellerId)' },

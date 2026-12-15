@@ -54,7 +54,7 @@ export function DevTools({ total, pending: initialPending, env }: { total: numbe
         <button onClick={migrate} disabled={running || pending === 0} className="btn btn-primary mt-4">{running ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageDown className="h-4 w-4" />} {pending === 0 ? 'Viss pārcelts' : `Pārcelt ${pending} bildes`}</button>
         {log.length > 0 && <pre className="mt-3 max-h-40 overflow-auto rounded-lg bg-paper p-3 text-xs">{log.join('\n')}</pre>}
       </Card>
-      <Card title="Servera iestatījumi" hint="Slepenās vērtības glabājas Netlify vides mainīgajos.">
+      <Card title="Servera iestatījumi" hint="Slepenās vērtības glabājas Cloudflare (tavsauto → Settings → Variables and secrets).">
         <ul className="space-y-2 text-sm">
           {Object.entries(env).map(([k, v]) => (
             <li key={k} className="flex items-center justify-between"><span className="font-mono text-xs">{k}</span>{v ? <span className="flex items-center gap-1 font-semibold text-ok"><CheckCircle2 className="h-4 w-4" /> Pieslēgts</span> : <span className="flex items-center gap-1 text-mute"><XCircle className="h-4 w-4" /> Nav</span>}</li>
