@@ -46,7 +46,17 @@ export default async function EvPage({ searchParams }: { searchParams: Promise<{
     <>
       <PageHead crumb="Elektroauto" title={`Elektroauto ar valsts atbalstu līdz ${ekii.maxIntensityPct}% no cenas`} lead="EKII programma 2026: atbalsts atkarīgs no auto un ģimenes — daudzbērnu ģimenēm valsts var apmaksāt pat 90% no auto cenas. Mēs pārbaudām atbilstību, sagatavojam dokumentus un saskaņojam līzingu, lai tev atliek tikai braukt." />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <section className="mt-10 scroll-mt-24" id="auto">
+          <div className="mb-6 flex items-end justify-between">
+            <h2 className="display-md text-3xl text-ink">Elektroauto katalogā <span className="num text-mute">({evs.length})</span></h2>
+            <Link href="/katalogs?fuel=electric" className="font-semibold text-petrol hover:underline">Atvērt katalogā ar filtriem</Link>
+          </div>
+          <ShowMoreGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" initial={8} step={8}>
+            {evs.map((c) => <CarCard key={c.id} car={c} leasing={leasing} />)}
+          </ShowMoreGrid>
+        </section>
+
+        <div className="mt-16 grid gap-4 md:grid-cols-3">
           {[
             { i: ShieldCheck, t: 'Pārbaudām atbilstību', d: 'Uzreiz redzi, vai auto atbilst programmai un cik liels atbalsts pienākas.' },
             { i: FileText, t: 'Sagatavojam dokumentus', d: 'Rēķins, līgums un pieteikuma dokumenti — sagatavoti pareizi no pirmās reizes.' },
@@ -173,16 +183,6 @@ export default async function EvPage({ searchParams }: { searchParams: Promise<{
               <p className="mt-1 text-sm text-ink-2">{d}</p>
             </div>
           ))}
-        </section>
-
-        <section className="mt-16">
-          <div className="mb-6 flex items-end justify-between">
-            <h2 className="display-md text-3xl text-ink">Elektroauto katalogā <span className="num text-mute">({evs.length})</span></h2>
-            <Link href="/katalogs?fuel=electric" className="font-semibold text-petrol hover:underline">Atvērt katalogā ar filtriem</Link>
-          </div>
-          <ShowMoreGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" initial={8} step={8}>
-            {evs.map((c) => <CarCard key={c.id} car={c} leasing={leasing} />)}
-          </ShowMoreGrid>
         </section>
 
         <section className="mt-16 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
