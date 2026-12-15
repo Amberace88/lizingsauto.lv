@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { SlidersHorizontal, X, Search } from 'lucide-react';
+import { SlidersHorizontal, X, Search, Car as CarIcon, Mountain, Bus, Users, Zap, Leaf, Truck, Receipt, Compass, Package, LayoutGrid, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { Car, LeasingSettings } from '@/lib/types';
 import { BODY_LABEL, FUEL_LABEL, GEAR_LABEL, carName } from '@/lib/format';
@@ -9,6 +9,9 @@ import { monthlyPayment } from '@/lib/leasing';
 import { CarCard } from './CarCard';
 import { SearchAlert } from './SearchAlert';
 import { track } from '@/lib/track';
+import { CAR_CATEGORIES, categoryById } from '@/lib/categories';
+
+const CAT_ICON: Record<string, LucideIcon> = { vieglie: CarIcon, apvidus: Mountain, '4x4': Compass, busi: Bus, gimenei: Users, elektro: Zap, hibridi: Leaf, universali: Package, pikapi: Truck, 'ar-pvn': Receipt };
 
 type F = Record<string, string>;
 const SORTS: Record<string, string> = {
@@ -45,8 +48,10 @@ export function Catalog({ cars, leasing }: { cars: Car[]; leasing: LeasingSettin
 
   const list = useMemo(() => {
     const q = (f.q || '').toLowerCase().trim();
+    const cat = categoryById(f.cat);
     const out = cars.filter((c) => {
       if (f.status !== 'all' && c.status === 'sold') return false;
+      if (cat && !cat.match(c)) return false;
       if (f.make && c.make !== f.make) return false;
       if (f.model && c.model !== f.model) return false;
       if (f.fuel && !(f.fuel === 'hybrid' ? c.fuel === 'hybrid' || c.fuel === 'plugin_hybrid' : c.fuel === f.fuel)) return false;
@@ -75,6 +80,38 @@ export function Catalog({ cars, leasing }: { cars: Car[]; leasing: LeasingSettin
       return a.sort - b.sort;
     });
   }, [cars, f, down, leasing]);
+
+  const cats = useMemo(() => {
+    const pool = cars.filter((c) => f.status === 'all' || c.status !== 'sold');
+    return CAR_CATEGORIES.map((k) => ({ ...k, n: pool.filter(k.match).length })).filter((k) => k.n > 0);
+  }, [cars, f.status]);
+  const poolCount = useMemo(() => cars.filter((c) => f.status === 'all' || c.status !== 'sold').length, [cars, f.status]);
+
+  const catBar = cats.length > 1 && (
+    <div className="-mx-4 mb-6 sm:mx-0">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1 sm:flex-wrap sm:px-0" role="tablist" aria-label="Kategorijas">
+        {[{ id: '', short: 'Visi auto', label: 'Visi auto', n: poolCount }, ...cats].map((k) => {
+          const on = (f.cat || '') === k.id;
+          const Icon = k.id ? CAT_ICON[k.id] || CarIcon : LayoutGrid;
+          return (
+            <button
+              key={k.id || 'all'}
+              role="tab"
+              aria-selected={on}
+              title={k.label}
+              onClick={() => set('cat', on ? '' : k.id)}
+              className={`group relative flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${on ? 'border-transparent text-white' : 'border-line bg-card text-ink-2 hover:border-signal/40 hover:text-ink'}`}
+            >
+              {on && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-signal shadow-[0_6px_20px_-6px_rgba(217,29,43,.6)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              <Icon className={`relative h-4 w-4 ${on ? 'text-white' : 'text-signal'}`} />
+              <span className="relative whitespace-nowrap">{k.short}</span>
+              <span className={`num relative rounded-full px-1.5 text-xs ${on ? 'bg-white/20 text-white' : 'bg-paper text-mute'}`}>{k.n}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   const active = Object.entries(f).filter(([k, v]) => v && !['sort', 'down'].includes(k)).length;
 
@@ -119,9 +156,10 @@ export function Catalog({ cars, leasing }: { cars: Car[]; leasing: LeasingSettin
   return (
     <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
       <aside className="hidden lg:block">
-        <div className="sticky top-24 rounded-2xl border border-line bg-card p-5">{panel}</div>
+        <div className="filter-scroll sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-card p-5">{panel}</div>
       </aside>
-      <div>
+      <div className="min-w-0">
+        {catBar}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-ink-2" aria-live="polite">
             Atrasti <span className="num font-bold text-ink">{list.length}</span> auto
