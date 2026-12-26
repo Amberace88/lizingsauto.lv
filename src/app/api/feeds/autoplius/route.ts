@@ -4,6 +4,7 @@ import { PUBLIC_CAR_COLUMNS } from '@/lib/data';
 import type { Car } from '@/lib/types';
 import { AP_BODY, AP_DRIVE, AP_FUEL, AP_GEAR, apColor, carMakeDate, resolveMakeModel, xmlEscape } from '@/lib/autoplius';
 import { SITE_URL } from '@/lib/format';
+import { withMedia } from '@/lib/media';
 
 export const revalidate = 900;
 
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
   let cars: Car[] = [];
   if (idList.length) {
     const { data } = await supabasePublic.from('cars').select(`${PUBLIC_CAR_COLUMNS}, car_images(url,sort,is_promo)`).in('id', idList);
-    cars = (data as Car[]) || [];
+    cars = ((data as Car[]) || []).map(withMedia);
   }
   const parts: string[] = [];
   for (const c of cars) {

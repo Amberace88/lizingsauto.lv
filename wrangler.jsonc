@@ -3,7 +3,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tavsauto",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -19,7 +19,9 @@
   },
   "r2_buckets": [
     // Ja nav, wrangler deploy izveido pats (automātiskā resursu izveide)
-    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tavsauto-cache" }
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tavsauto-cache" },
+    // Auto bildes/balss faili: vienreiz paņemti no Supabase, tālāk tikai no šejienes (Supabase egress → 0)
+    { "binding": "MEDIA", "bucket_name": "tavsauto-media" }
   ],
   "d1_databases": [
     // Izveidota Cloudflare panelī (OpenNext to aizpilda pirms wrangler automātiskās izveides, tāpēc ID jābūt šeit)

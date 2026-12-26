@@ -9,6 +9,7 @@ import { DEFAULT_WARRANTY, type WarrantySettings } from './warranty';
 import { normalizeBadgeStyle } from './badges';
 
 import { normalizeEquipCatalog } from './equipment';
+import { withMedia } from './media';
 
 export const DEFAULT_COMPANY: CompanySettings = {
   name: 'SIA AC Industry',
@@ -61,7 +62,7 @@ export const getPublicCars = cache(async (opts: { includeSold?: boolean } = {}) 
     .order('sort', { ascending: true })
     .order('published_at', { ascending: false, nullsFirst: false });
   if (error) console.error('getPublicCars', error.message);
-  const cars = (data || []) as Car[];
+  const cars = ((data || []) as Car[]).map(withMedia);
   // Pārdošanā vispirms, tad rezervētie, tad pārdotie
   const rank: Record<string, number> = { published: 0, reserved: 1, sold: 2 };
   return cars.sort((a, b) => rank[a.status] - rank[b.status] || a.sort - b.sort);
@@ -69,9 +70,9 @@ export const getPublicCars = cache(async (opts: { includeSold?: boolean } = {}) 
 
 export const getCarBySlug = cache(async (slug: string) => {
   const { data } = await supabasePublic.from('cars').select(CAR_FIELDS).eq('slug', slug).in('status', ['published', 'reserved', 'sold']).maybeSingle();
-  if (data) return data as Car;
+  if (data) return withMedia(data as Car);
   const { data: legacy } = await supabasePublic.from('cars').select(CAR_FIELDS).eq('legacy_slug', slug).in('status', ['published', 'reserved', 'sold']).maybeSingle();
-  return (legacy as Car) || null;
+  return withMedia((legacy as Car) || null);
 });
 
 export function similarCars(all: Car[], car: Car, n = 4) {

@@ -3,11 +3,12 @@
 // Atskaņojam caur Web Audio, lai fragmenti skanētu bez pauzēm viens pēc otra.
 
 import { SUPABASE_URL } from './supabase/env';
+import { mediaUrl } from './media';
 
 /** Fragmenti glabājas Supabase krātuvē (ģenerē admin panelī: Fotoradari → Balss norādes). */
 export const VOICE_PATH = 'voice/';
 export const VOICE_VERSION = '1';
-const BASE = `${SUPABASE_URL}/storage/v1/object/public/cars/${VOICE_PATH}`;
+const BASE = mediaUrl(`${SUPABASE_URL}/storage/v1/object/public/cars/${VOICE_PATH}`);
 
 /** Teksti, no kuriem ģenerē balss fragmentus. Komats beigās — intonācija turpinās nākamajā fragmentā. */
 export const VOICE_PHRASES: Record<string, string> = {

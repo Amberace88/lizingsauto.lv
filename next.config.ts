@@ -30,8 +30,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'lizingsauto.lv', pathname: '/wp-content/uploads/**' },
       { protocol: 'https', hostname: 'kxnzcwnvtvxrgxkfhbtu.supabase.co', pathname: '/storage/v1/object/public/**' },
+      { protocol: 'https', hostname: 'tavsauto.eu', pathname: '/media/**' },
     ],
     formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2592000,
   },
   async headers() {
     return [

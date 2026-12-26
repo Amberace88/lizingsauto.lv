@@ -4,6 +4,7 @@ import { supabasePublic } from '@/lib/supabase/public';
 import { PUBLIC_CAR_COLUMNS, getSettings } from '@/lib/data';
 import { leadConfirmation, leadNotification, mailConfigured, notifyRecipients, sendMail } from '@/lib/mail';
 import type { Car } from '@/lib/types';
+import { withMedia } from '@/lib/media';
 
 const schema = z.object({
   type: z.enum(['leasing', 'contact', 'sell_car', 'test_drive', 'reserve', 'car_order', 'trade_in', 'warranty', 'alert', 'valuation']),
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
         getSettings(),
         d.car_id ? supabasePublic.from('cars').select(`${PUBLIC_CAR_COLUMNS}, car_images(id,url,sort,car_id,is_promo)`).eq('id', d.car_id).maybeSingle() : Promise.resolve({ data: null }),
       ]);
-      const car = (carRes.data as Car | null) || null;
+      const car = withMedia((carRes.data as Car | null) || null);
       const lead = { type: d.type, name: d.name, phone: d.phone, email: d.email || null, message: d.message || null, data };
       const n = leadNotification(lead, car, company);
       const c = leadConfirmation(lead, car, company);
